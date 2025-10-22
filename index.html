@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Scraping Seminar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #36454F;
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .presentation-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 80rem;
+            padding: 1rem;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 80vh;
+            border-radius: 1rem;
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.5s ease-in-out;
+            animation: fadeIn 0.7s ease-in-out;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        code {
+            background-color: #374151;
+            color: #a5b4fc;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+
+        .nav-button {
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background-color: #4f46e5;
+        }
+
+        .slide-title {
+            color: #e5e7eb;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .slide-content ul li::before {
+            content: '•';
+            color: #4ade80;
+            margin-right: 0.75rem;
+            font-weight: bold;
+        }
+
+        .slide-content ol {
+            counter-reset: item;
+        }
+
+        .slide-content ol li {
+            display: block;
+        }
+
+        .slide-content ol li:before {
+            content: counter(item);
+            counter-increment: item;
+            margin-right: 1rem;
+            background-color: #4f46e5;
+            color: white;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="presentation-wrapper">
+        <div id="presentation-container" class="w-full">
+            <!-- Slide 1: Welcome -->
+            <div class="slide active text-center">
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">Web Scraping</h1>
+                <p class="text-xl md:text-2xl text-indigo-400">Techniques, Tools, and Ethical Best Practices</p>
+            </div>
+
+            <!-- New Slide 2: Key Takeaways -->
+            <div class="slide text-center">
+                <div class="mt-8 text-left max-w-2xl mx-auto slide-content">
+                    <ul class="space-y-3 text-lg">
+                        <li><strong>Definition:</strong> Automated collection and extraction of data from websites.</li><br><br>
+                        <li><strong>Core Goal:</strong> Transform unstructured web data into structured formats (CSV,
+                            JSON, XML).</li><br><br>
+                        <li><strong>Why Use It?</strong> Automate tasks, conduct market research, and fuel data-driven
+                            decisions.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 3: 4 Phases -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">The 4 Phases of Data Extraction</h2>
+                <ol class="space-y-6 text-lg slide-content">
+                    <li class="flex items-center">
+                        <div><strong>Fetching (Crawling)</strong><br><span class="text-gray-400">→ Web crawler visits
+                                URLs and downloads page content.</span></div>
+                    </li>
+                    <li class="flex items-center">
+                        <div><strong>Rendering & Parsing</strong><br><span class="text-gray-400">→ Static HTML? Use
+                                <code>Requests</code>. Dynamic (JS-heavy)? Use <code>Selenium</code>.</span></div>
+                    </li>
+                    <li class="flex items-center">
+                        <div><strong>Extraction</strong><br><span class="text-gray-400">→ Use locators (CSS selectors,
+                                XPath) to pull targeted data.</span></div>
+                    </li>
+                    <li class="flex items-center">
+                        <div><strong>Storage & Formatting</strong><br><span class="text-gray-400">→ Save as CSV, JSON,
+                                or in a database using Pandas or similar.</span></div>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Slide 4: Pre-Scraping Checks -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">The Mandatory Pre-Scraping Checks</h2>
+                <div class="grid md:grid-cols-2 gap-6 text-base">
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg mb-2">1. Ethical & Legal Check</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Always inspect <code>robots.txt</code>.</li>
+                            <li>Review Terms of Service.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg mb-2">2. Technical Feasibility</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Check DevTools → Network for hidden APIs.</li>
+                            <li>Is JavaScript required? → Headless browser.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg mb-2">3. Anti-Bot Mitigation</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Watch for rate limits (<code>X-RateLimit</code> headers).</li>
+                            <li>Plan for proxies & CAPTCHA handling.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg mb-2">4. Tool Setup</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Ensure correct WebDriver version.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: BS4 vs Selenium -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">Beautiful Soup vs. Selenium</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-800">
+                                <th class="p-3 border border-gray-600 font-semibold">Beautiful Soup (BS4)</th>
+                                <th class="p-3 border border-gray-600 font-semibold">Selenium</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border border-gray-600">HTML/XML parser only</td>
+                                <td class="p-3 border border-gray-600">Full browser automation</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Fast, lightweight</td>
+                                <td class="p-3 border border-gray-600">Handles JavaScript & dynamic content</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">(No) JS execution</td>
+                                <td class="p-3 border border-gray-600">(Slower) memory-heavy</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">(Needs) <code>Requests</code> to fetch pages</td>
+                                <td class="p-3 border border-gray-600">Simulates clicks, scrolls, logins</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-6 text-center text-lg bg-indigo-900/50 text-indigo-300 p-3 rounded-lg"> Use
+                    <strong>Selenium to render</strong>, then <strong>BS4 to parse</strong>—best
+                    of both worlds!
+                </p>
+            </div>
+
+            <!-- Slide 6: API vs Browser Automation -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">API Scraping vs. Browser Automation</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-800">
+                                <th class="p-3 border border-gray-600 font-semibold">API Scraping</th>
+                                <th class="p-3 border border-gray-600 font-semibold">Browser Automation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Fast & efficient</td>
+                                <td class="p-3 border border-gray-600">Handles JS & dynamic rendering</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Clean JSON/XML data</td>
+                                <td class="p-3 border border-gray-600">Supports user interactions</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">(Fails) if no API exists</td>
+                                <td class="p-3 border border-gray-600">(Slower) resource-intensive</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">(No) visual/UI access</td>
+                                <td class="p-3 border border-gray-600">Mimics real user behavior</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-6 text-center text-lg bg-indigo-900/50 text-indigo-300 p-3 rounded-lg"><strong>Hybrid
+                        Strategy:</strong> Use Selenium to discover the API → then switch to direct API calls for speed.
+                </p>
+            </div>
+
+            <!-- Slide 7: Best Practices -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">Essential Best Practices (Don’t Get Blocked!)</h2>
+                <ul class="space-y-4">
+                    <li><strong>Mistake:</strong> Scraping too fast <br><strong>Fix:</strong> Add random delays
+                        (<code>time.sleep(random.randint(1,3))</code>)</li>
+                    <li><strong>Mistake:</strong> Using default bot headers <br><strong>Fix:</strong> Set a real
+                        <code>User-Agent</code> (e.g., Chrome on Windows)
+                    </li>
+                    <li><strong>Mistake:</strong> Single IP address <br><strong>Fix:</strong> Rotate IPs using proxy
+                        services</li>
+                    <li><strong>Mistake:</strong> No error handling <br><strong>Fix:</strong> Wrap code in
+                        <code>try-except</code> blocks
+                    </li>
+                    <li><strong>Mistake:</strong> Unstructured output <br><strong>Fix:</strong> Export to CSV/JSON using
+                        Pandas</li>
+                </ul>
+            </div>
+
+            <!-- Slide 8: Handling Complexity -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">Handling Complexity</h2>
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="font-semibold text-xl text-white mb-2">1. Infinite Scrolling</h3>
+                        <p>→ Use Selenium + <code>window.scrollTo(0, document.body.scrollHeight)</code></p>
+                        <p>→ Loop until page height stops changing.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-xl text-white mb-2">2. Image Scraping</h3>
+                        <p>→ Extract <code>src</code> or <code>data-src</code> URLs</p>
+                        <p>→ Download with <code>requests.get()</code></p>
+                        <p>→ Save using <code>Pillow</code> (PIL) with unique filenames.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-xl text-white mb-2">3. Optimized Requests</h3>
+                        <p>→ Always include realistic headers (<code>User-Agent</code>, <code>Accept-Language</code>)
+                        </p>
+                        <p>→ Prevent 403 errors and bot detection.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Which Tool When -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">Which Tool When?</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-800">
+                                <th class="p-3 border border-gray-600 font-semibold">Scenario</th>
+                                <th class="p-3 border border-gray-600 font-semibold">Recommended Tool</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Public API available</td>
+                                <td class="p-3 border border-gray-600">Direct API calls</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Static HTML content</td>
+                                <td class="p-3 border border-gray-600">Requests + BeautifulSoup</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Dynamic JS content</td>
+                                <td class="p-3 border border-gray-600">Selenium or Playwright</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Infinite scroll / logins</td>
+                                <td class="p-3 border border-gray-600">Selenium</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Large-scale crawling</td>
+                                <td class="p-3 border border-gray-600">Scrapy (Python framework)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border border-gray-600">Quick one-off script</td>
+                                <td class="p-3 border border-gray-600">BeautifulSoup + Requests</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 10: Legal and Ethical -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">Staying Legal and Ethical</h2>
+                <p class="text-center mb-6">Legal gray areas exist—jurisdiction matters</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-green-900/40 p-4 rounded-lg border border-green-700">
+                        <h3 class="font-bold text-lg mb-2 text-green-300">Do:</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Scrape only public, non-sensitive data</li>
+                            <li>Respect <code>robots.txt</code> and T&Cs</li>
+                            <li>Use data for analysis, not redistribution</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-900/40 p-4 rounded-lg border border-red-700">
+                        <h3 class="font-bold text-lg mb-2 text-red-300">Don’t:</h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Scrape personal/private data</li>
+                            <li>Bypass paywalls or login walls</li>
+                            <li>Republish copyrighted content</li>
+                        </ul>
+                    </div>
+                </div>
+                <h3 class="font-semibold text-lg mt-6 mb-2">Common Anti-Scraping Tactics:</h3>
+                <p>IP blocking, CAPTCHAs, Honeypot traps, User-Agent filtering.</p>
+            </div>
+
+            <!-- Slide 11: Recap -->
+            <div class="slide">
+                <h2 class="slide-title text-3xl mb-8">Mastering the Web Scraping Journey</h2>
+                <h3 class="font-semibold text-xl text-white mb-4 text-center">Key Takeaways Recap:</h3>
+                <ol class="space-y-6 text-lg slide-content">
+                    <li class="flex items-center">
+                        <div><strong>Strategy First:</strong> Check <code>robots.txt</code> and hunt for APIs.</div>
+                    </li>
+                    <li class="flex items-center">
+                        <div><strong>Choose Wisely:</strong> API > BS4 > Selenium (based on need).</div>
+                    </li>
+                    <li class="flex items-center">
+                        <div><strong>Stay Stealthy:</strong> Delays, proxies, and real User-Agents prevent blocks.</div>
+                    </li>
+                    <li class="flex items-center">
+                        <div><strong>Code Robustly:</strong> Handle errors and structure your output.</div>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Slide 12: Thank You -->
+            <div class="slide text-center">
+                <h2 class="text-6xl font-bold text-white">Thank You!</h2>
+                <p class="text-2xl text-indigo-400 mt-4 italic">Happy Scraping—Responsibly!</p>
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex items-center justify-between w-full mt-6">
+            <button id="prevBtn" class="nav-button bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg shadow-md">
+                Previous
+            </button>
+            <div id="slide-counter" class="text-lg font-medium text-gray-300"></div>
+            <button id="nextBtn" class="nav-button bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg shadow-md">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const slideCounter = document.getElementById('slide-counter');
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+
+            function showSlide(index) {
+                slides.forEach(slide => {
+                    slide.classList.remove('active');
+                });
+
+                if (slides[index]) {
+                    slides[index].classList.add('active');
+                }
+
+                slideCounter.textContent = `Slide ${index + 1} of ${totalSlides}`;
+
+                prevBtn.disabled = index === 0;
+                nextBtn.disabled = index === totalSlides - 1;
+            }
+
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    showSlide(currentSlide);
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    showSlide(currentSlide);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' && currentSlide < totalSlides - 1) {
+                    nextBtn.click();
+                } else if (e.key === 'ArrowLeft' && currentSlide > 0) {
+                    prevBtn.click();
+                }
+            });
+
+            showSlide(currentSlide);
+        });
+    </script>
+</body>
+
+</html>
